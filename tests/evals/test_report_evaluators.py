@@ -1139,6 +1139,28 @@ def test_report_rendering_table_result():
     assert 'accuracy' in rendered
 
 
+@pytest.mark.parametrize(
+    'analysis,expected',
+    [
+        (
+            TableResult(title='[/title]', columns=['[column]'], rows=[['[/cell]']]),
+            ['[/title]', '[column]', '[/cell]'],
+        ),
+        (
+            ConfusionMatrix(title='[/title]', class_labels=['[class]', '[/other]'], matrix=[[1, 0], [0, 1]]),
+            ['[/title]', '[class]', '[/other]'],
+        ),
+    ],
+)
+def test_report_analysis_renders_bracketed_text_verbatim(analysis: ReportAnalysis, expected: list[str]):
+    report = _make_report([_make_report_case('c1', output='x', expected_output='x')])
+    report.analyses = [analysis]
+
+    rendered = report.render(width=120)
+    for value in expected:
+        assert value in rendered
+
+
 async def test_report_evaluator_exception_during_evaluate():
     """Report evaluator that raises an exception records a failure."""
 
